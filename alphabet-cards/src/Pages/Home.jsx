@@ -42,19 +42,46 @@ function Home() {
 
   const [res, setRes] = useState("");
   const [error, setError] = useState("");
-  const Access_Key = "MYY1R3j3vULm3qNSofnULHqwUgkwCYp6UcQatW-FpVw";
+  const Access_Key = process.env.REACT_APP_UNSPLASH_KEY;
 
   const fetchRequest = async (word) => {
     if (!word) return; // Unsplash rejects empty queries (400)
-    setRes("");
     setError("");
+
+    // Reuse a previously fetched image so repeat clicks don't use API quota.
+    const cacheKey = `alphabet-img:${word}`;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        setRes(JSON.parse(cached));
+        return;
+      }
+    } catch (e) {
+      // localStorage unavailable or corrupt: fall through to a normal fetch
+    }
+
+    setRes("");
+    if (!Access_Key) {
+      setError("Image service is not configured.");
+      setRes([]);
+      return;
+    }
     try {
       const response = await fetch(
         `https://api.unsplash.com/search/photos?page=${randomNum}&per_page=1&orientation=landscape&query=${encodeURIComponent(word)}&client_id=${Access_Key}`
       );
+      if (response.status === 403 || response.status === 429) {
+        throw new Error("Photo limit reached. Please try again in an hour.");
+      }
       if (!response.ok) throw new Error(`Unsplash error ${response.status}`);
       const dataJ = await response.json();
-      setRes(dataJ.results || []);
+      const results = dataJ.results || [];
+      setRes(results);
+      try {
+        if (results.length) localStorage.setItem(cacheKey, JSON.stringify(results));
+      } catch (e) {
+        // storage full or blocked: ignore
+      }
     } catch (err) {
       setError(err.message);
       setRes([]);
@@ -97,7 +124,7 @@ function Home() {
                   );
                 })
               )}
-              {error && <h3>Something went wrong</h3>}
+              {error && <h3>{error}</h3>}
             </div>
           </div>
         ) : (
