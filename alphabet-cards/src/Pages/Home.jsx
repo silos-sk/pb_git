@@ -42,7 +42,7 @@ function Home() {
 
   const [res, setRes] = useState("");
   const [error, setError] = useState("");
-  const Access_Key = process.env.REACT_APP_UNSPLASH_KEY;
+  const Access_Key = import.meta.env.REACT_APP_UNSPLASH_KEY;
 
   const fetchRequest = async (word) => {
     if (!word) return; // Unsplash rejects empty queries (400)
@@ -90,7 +90,6 @@ function Home() {
   useEffect(() => {
     fetchRequest(letterWord);
     // fetchRequest only depends on letterWord; re-running on every render would refetch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [letterWord]);
 
   return (
