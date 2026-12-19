@@ -58,7 +58,7 @@ describe('unsplash function', () => {
   });
 
   it('sends the key in a header, not in the URL', async () => {
-    fetch.mockReturnValue(upstreamOk([]));
+    fetch.mockImplementation(() => upstreamOk([]));
     await call('?query=bear');
     const [url, options] = fetch.mock.calls[0];
     expect(url).not.toContain('test-key');
@@ -71,7 +71,7 @@ describe('unsplash function', () => {
     ['?query=bear&page=abc', '1'],
     ['?query=bear', '1'],
   ])('keeps the page in range (%s)', async (qs, expected) => {
-    fetch.mockReturnValue(upstreamOk([]));
+    fetch.mockImplementation(() => upstreamOk([]));
     await call(qs);
     expect(new URL(fetch.mock.calls[0][0]).searchParams.get('page')).toBe(expected);
   });
@@ -89,5 +89,28 @@ describe('unsplash function', () => {
     expect((await call('?query=bear')).status).toBe(502);
     fetch.mockRejectedValueOnce(new Error('network down'));
     expect((await call('?query=bear')).status).toBe(502);
+  });
+
+  it('falls back to page 1 when the requested page has no photos', async () => {
+    fetch
+      .mockReturnValueOnce(upstreamOk([]))
+      .mockReturnValueOnce(upstreamOk([{ alt_description: 'a xerus', urls: { small: 'https://img/x.jpg' } }]));
+    const res = await call('?query=xerus&page=3');
+    expect((await res.json()).results).toHaveLength(1);
+    const pages = fetch.mock.calls.map(([u]) => new URL(u).searchParams.get('page'));
+    expect(pages).toEqual(['3', '1']);
+  });
+
+  it('does not retry when page 1 is already empty, and does not cache the empty answer', async () => {
+    fetch.mockImplementation(() => upstreamOk([]));
+    const res = await call('?query=zzzz&page=1');
+    expect(await res.json()).toEqual({ results: [] });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(res.headers.get('Netlify-CDN-Cache-Control')).toBeNull();
+  });
+
+  it('stops at the first rate-limit response during the fallback', async () => {
+    fetch.mockReturnValueOnce(upstreamOk([])).mockResolvedValueOnce(new Response('', { status: 403 }));
+    expect((await call('?query=xerus&page=2')).status).toBe(429);
   });
 });

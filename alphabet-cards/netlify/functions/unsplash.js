@@ -27,35 +27,48 @@ export default async (req) => {
   const key = process.env.UNSPLASH_ACCESS_KEY;
   if (!key) return json({ error: 'Image service is not configured.' }, 500);
 
-  const params = new URLSearchParams({
-    query,
-    page: String(page),
-    per_page: '1',
-    orientation: 'landscape',
-  });
+  // Ask for the requested page; rare words (like "xerus") have no results past
+  // page 1, so fall back to page 1 when the requested page comes back empty.
+  const pagesToTry = page > 1 ? [page, 1] : [1];
+  let photo = null;
 
-  let upstream;
-  try {
-    upstream = await fetch(`https://api.unsplash.com/search/photos?${params}`, {
-      headers: { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' },
+  for (const pageNumber of pagesToTry) {
+    const params = new URLSearchParams({
+      query,
+      page: String(pageNumber),
+      per_page: '1',
+      orientation: 'landscape',
     });
-  } catch {
-    return json({ error: 'Could not reach the image service.' }, 502);
+
+    let upstream;
+    try {
+      upstream = await fetch(`https://api.unsplash.com/search/photos?${params}`, {
+        headers: { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' },
+      });
+    } catch {
+      return json({ error: 'Could not reach the image service.' }, 502);
+    }
+
+    if (upstream.status === 403 || upstream.status === 429) {
+      return json({ error: 'Photo limit reached. Please try again in an hour.' }, 429);
+    }
+    if (!upstream.ok) return json({ error: 'The image service had a problem.' }, 502);
+
+    const data = await upstream.json();
+    if (data.results && data.results.length) {
+      photo = data.results[0];
+      break;
+    }
   }
 
-  if (upstream.status === 403 || upstream.status === 429) {
-    return json({ error: 'Photo limit reached. Please try again in an hour.' }, 429);
-  }
-  if (!upstream.ok) return json({ error: 'The image service had a problem.' }, 502);
-
-  const data = await upstream.json();
   // Send only what the app uses.
-  const results = (data.results || []).slice(0, 1).map((photo) => ({
-    alt_description: photo.alt_description || null,
-    urls: { small: photo.urls && photo.urls.small },
-  }));
+  const results = photo
+    ? [{ alt_description: photo.alt_description || null, urls: { small: photo.urls && photo.urls.small } }]
+    : [];
 
-  // Cache successful answers at Netlify's CDN so visitors share one Unsplash request.
+  // Cache photos at Netlify's CDN so visitors share one Unsplash request.
+  // Empty answers are not cached.
+  if (!results.length) return json({ results }, 200);
   return json({ results }, 200, {
     'Cache-Control': 'public, max-age=3600',
     'Netlify-CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',

@@ -115,4 +115,16 @@ describe('Home', () => {
     render(<Home />);
     expect(screen.queryByRole('button', { name: /sound/i })).not.toBeInTheDocument();
   });
+
+  it('says so when no photo exists for a word, and does not cache that', async () => {
+    fetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ results: [] }) });
+    render(<Home />);
+    await userEvent.click(screen.getByRole('button', { name: 'bear' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No photo found for "bear"');
+    await userEvent.click(screen.getByRole('button', { name: 'cat' }));
+    await screen.findByText('No photo found for "cat".');
+    await userEvent.click(screen.getByRole('button', { name: 'bear' }));
+    await screen.findByText('No photo found for "bear".');
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
 });

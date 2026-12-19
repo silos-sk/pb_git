@@ -93,6 +93,7 @@ function Home() {
       if (latestWord.current !== word) return; // a newer word was clicked meanwhile
       const results = data.results || [];
       setRes(results);
+      if (!results.length) setError(`No photo found for "${word}".`);
       try {
         if (results.length) localStorage.setItem(cacheKey, JSON.stringify(results));
       } catch (e) {
