@@ -89,6 +89,8 @@ function Home() {
   };
   useEffect(() => {
     fetchRequest(letterWord);
+    // fetchRequest only depends on letterWord; re-running on every render would refetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [letterWord]);
 
   return (
