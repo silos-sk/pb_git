@@ -45,15 +45,21 @@ function Home() {
   const Access_Key = "MYY1R3j3vULm3qNSofnULHqwUgkwCYp6UcQatW-FpVw";
 
   const fetchRequest = async (word) => {
-    const data = await fetch(
-      `https://api.unsplash.com/search/photos?page=${randomNum}&per_page=1&orientation=landscape&query=${word}&client_id=${Access_Key}`
-    ).catch(error =>
-      setError(error)
-    );
-    const dataJ = await data.json();
-    const result = dataJ.results;
-    setRes(result);
-  }
+    if (!word) return; // Unsplash rejects empty queries (400)
+    setRes("");
+    setError("");
+    try {
+      const response = await fetch(
+        `https://api.unsplash.com/search/photos?page=${randomNum}&per_page=1&orientation=landscape&query=${encodeURIComponent(word)}&client_id=${Access_Key}`
+      );
+      if (!response.ok) throw new Error(`Unsplash error ${response.status}`);
+      const dataJ = await response.json();
+      setRes(dataJ.results || []);
+    } catch (err) {
+      setError(err.message);
+      setRes([]);
+    }
+  };
   useEffect(() => {
     fetchRequest(letterWord);
   }, [letterWord]);
@@ -85,7 +91,7 @@ function Home() {
                       <img
                         className="word-img"
                         src={val.urls.small}
-                        alt="val.alt_description"
+                        alt={val.alt_description || letterWord}
                       />
                     </>
                   );
