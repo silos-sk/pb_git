@@ -130,8 +130,9 @@ alphabet-cards/
 ├── vite.config.js              Vite + Vitest settings, serves the function locally
 ├── netlify.toml                Tells Netlify where the functions are
 ├── netlify/functions/
-│   ├── unsplash.js             Server-side Unsplash search (holds the key)
-│   └── unsplash.test.js
+│   └── unsplash.js             Server-side Unsplash search (holds the key)
+├── tests/
+│   └── unsplash.test.js        Tests for the function (kept out of netlify/functions)
 ├── Dockerfile                  Production preview image
 ├── compose.yaml                dev (default), prod and test services
 ├── public/

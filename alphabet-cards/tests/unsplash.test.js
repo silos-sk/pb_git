@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import handler from './unsplash.js';
+import handler from '../netlify/functions/unsplash.js';
 
 const call = (qs = '', method = 'GET') =>
   handler(new Request(`http://localhost/api/unsplash${qs}`, { method }));
