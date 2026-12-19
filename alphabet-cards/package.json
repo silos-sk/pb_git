@@ -19,7 +19,6 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "@faker-js/faker": "^7.6.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

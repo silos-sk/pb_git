@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-labelledby="t">
+  <title id="t">Animal paw print</title>
+  <rect width="200" height="200" fill="#ffe8a3"/>
+  <g fill="#7a4b1e">
+    <ellipse cx="100" cy="132" rx="38" ry="30"/>
+    <ellipse cx="52" cy="96" rx="14" ry="19" transform="rotate(-25 52 96)"/>
+    <ellipse cx="82" cy="68" rx="14" ry="20" transform="rotate(-8 82 68)"/>
+    <ellipse cx="118" cy="68" rx="14" ry="20" transform="rotate(8 118 68)"/>
+    <ellipse cx="148" cy="96" rx="14" ry="19" transform="rotate(25 148 96)"/>
+  </g>
+</svg>

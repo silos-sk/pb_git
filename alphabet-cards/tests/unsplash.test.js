@@ -52,7 +52,7 @@ describe('unsplash function', () => {
     const res = await call('?query=bear&page=2');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
-      results: [{ alt_description: 'a bear', urls: { small: 'https://img/small.jpg' } }],
+      results: [{ alt_description: 'a bear', urls: { small: 'https://img/small.jpg' }, credit: null }],
     });
     expect(res.headers.get('Netlify-CDN-Cache-Control')).toMatch(/s-maxage=86400/);
   });
@@ -112,5 +112,36 @@ describe('unsplash function', () => {
   it('stops at the first rate-limit response during the fallback', async () => {
     fetch.mockReturnValueOnce(upstreamOk([])).mockResolvedValueOnce(new Response('', { status: 403 }));
     expect((await call('?query=xerus&page=2')).status).toBe(429);
+  });
+
+  it('credits the photographer with a tagged link back to Unsplash', async () => {
+    fetch.mockImplementation(() =>
+      upstreamOk([
+        {
+          alt_description: 'a bear',
+          urls: { small: 'https://img/small.jpg' },
+          user: { name: ' Jane Doe ', links: { html: 'https://unsplash.com/@janedoe' } },
+        },
+      ])
+    );
+    const { results } = await (await call('?query=bear')).json();
+    expect(results[0].credit).toEqual({
+      name: 'Jane Doe',
+      url: 'https://unsplash.com/@janedoe?utm_source=alphabet_words&utm_medium=referral',
+    });
+  });
+
+  it.each([
+    ['a non-Unsplash link', { name: 'Eve', links: { html: 'https://evil.example/@eve' } }],
+    ['a non-https link', { name: 'Eve', links: { html: 'http://unsplash.com/@eve' } }],
+    ['a look-alike host', { name: 'Eve', links: { html: 'https://unsplash.com.evil.example/@eve' } }],
+    ['a missing name', { name: '', links: { html: 'https://unsplash.com/@eve' } }],
+    ['no user at all', undefined],
+  ])('leaves out the credit for %s', async (_label, user) => {
+    fetch.mockImplementation(() =>
+      upstreamOk([{ alt_description: 'x', urls: { small: 'https://img/s.jpg' }, user }])
+    );
+    const { results } = await (await call('?query=bear')).json();
+    expect(results[0].credit).toBeNull();
   });
 });

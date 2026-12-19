@@ -12,7 +12,8 @@ A capstone project for the PurpleBeard Front-End Web Development Bootcamp
 
 - Click a letter or a word to **hear it read aloud** (browser speech; the 🔊 buttons
   replay it, and "Sound on/off" mutes everything and is remembered).
-- Click a word to see a **photo of that animal** from Unsplash.
+- Click a word to see a **photo of that animal** from Unsplash, credited to the
+  photographer with a link back to Unsplash (as Unsplash's API guidelines ask).
 - Photos are cached in the browser, and by Netlify's CDN, so repeat clicks don't use
   up the Unsplash request limit.
 
@@ -94,9 +95,14 @@ npm test                           # with Node installed
 docker compose run --rm test       # with Docker
 ```
 
-They cover the function (input checks, rate-limit handling, key kept out of URLs),
-the speech helper, and the Home page (photos, error messages, caching, sound on/off).
-Tests never call Unsplash; it is mocked.
+They cover the function (input checks, rate-limit handling, key kept out of URLs,
+photographer credit), the speech helper, the Home page (photos, credits, error messages,
+caching, sound on/off) and the About page. Tests never call Unsplash; it is mocked.
+
+A GitHub Action (`.github/workflows/alphabet-cards-ci.yml`, at the repository root)
+runs `npm ci`, `npm test` and `npm run build` on every push to `master` and on every
+pull request that touches `alphabet-cards/`. Check the **Actions** tab on GitHub for the
+result.
 
 ## Deploying to Netlify
 
@@ -137,6 +143,7 @@ alphabet-cards/
 ├── compose.yaml                dev (default), prod and test services
 ├── public/
 │   ├── _redirects              Netlify routing rules
+│   ├── about-animals.svg       Image on the About page
 │   └── styles.css
 └── src/
     ├── index.jsx               App entry
@@ -144,7 +151,7 @@ alphabet-cards/
     ├── speech.js               Read-aloud helper (+ speech.test.js)
     ├── lettersList.js          Letters and their animal words
     ├── BasicRouting/           Router and nav
-    ├── Pages/                  Home (+ Home.test.jsx), About, ErrorPage
+    ├── Pages/                  Home, About, ErrorPage (each with tests where present)
     └── components/             App, RenderLetters, Word
 ```
 

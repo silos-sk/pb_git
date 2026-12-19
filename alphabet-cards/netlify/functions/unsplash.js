@@ -10,6 +10,26 @@ function json(body, status = 200, headers = {}) {
   });
 }
 
+// Unsplash asks apps to credit the photographer and link back with these UTM tags.
+const UTM = 'utm_source=alphabet_words&utm_medium=referral';
+
+function unsplashUrl(raw) {
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'https:' || url.hostname !== 'unsplash.com') return null;
+    url.search = UTM;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function creditFor(photo) {
+  const name = photo.user && typeof photo.user.name === 'string' ? photo.user.name.trim() : '';
+  const url = unsplashUrl(photo.user && photo.user.links && photo.user.links.html);
+  return name && url ? { name, url } : null;
+}
+
 export default async (req) => {
   if (req.method !== 'GET') return json({ error: 'Method not allowed.' }, 405);
 
@@ -63,7 +83,13 @@ export default async (req) => {
 
   // Send only what the app uses.
   const results = photo
-    ? [{ alt_description: photo.alt_description || null, urls: { small: photo.urls && photo.urls.small } }]
+    ? [
+        {
+          alt_description: photo.alt_description || null,
+          urls: { small: photo.urls && photo.urls.small },
+          credit: creditFor(photo),
+        },
+      ]
     : [];
 
   // Cache photos at Netlify's CDN so visitors share one Unsplash request.

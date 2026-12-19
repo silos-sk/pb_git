@@ -10,6 +10,8 @@ import {
   setSoundEnabled,
 } from "../speech";
 
+const UNSPLASH_HOME = "https://unsplash.com/?utm_source=alphabet_words&utm_medium=referral";
+
 function Home() {
   const [letter, setLetter] = useState("");
   const [letterWord, setLetterWord] = useState("");
@@ -63,7 +65,7 @@ function Home() {
     setError("");
 
     // Reuse a previously fetched image so repeat clicks don't use API quota.
-    const cacheKey = `alphabet-img:${word}`;
+    const cacheKey = `alphabet-img-v2:${word}`; // v2: entries include photographer credit
     try {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -77,7 +79,7 @@ function Home() {
     setRes("");
     try {
       const response = await fetch(
-        `/api/unsplash?query=${encodeURIComponent(word)}&page=${randomPage}`
+        `/api/unsplash?query=${encodeURIComponent(word)}&page=${randomPage}&v=2`
       );
       if (!response.ok) {
         let message = `Something went wrong (${response.status}).`;
@@ -163,12 +165,25 @@ function Home() {
                 <div className="loading">Loading image...</div>
               ) : (
                 res.map((val, i) => (
-                  <img
-                    key={i}
-                    className="word-img"
-                    src={val.urls.small}
-                    alt={val.alt_description || letterWord}
-                  />
+                  <figure key={i} className="photo">
+                    <img
+                      className="word-img"
+                      src={val.urls.small}
+                      alt={val.alt_description || letterWord}
+                    />
+                    {val.credit && (
+                      <figcaption className="photo-credit">
+                        Photo by{" "}
+                        <a href={val.credit.url} target="_blank" rel="noopener noreferrer">
+                          {val.credit.name}
+                        </a>{" "}
+                        on{" "}
+                        <a href={UNSPLASH_HOME} target="_blank" rel="noopener noreferrer">
+                          Unsplash
+                        </a>
+                      </figcaption>
+                    )}
+                  </figure>
                 ))
               )}
               {error && <h3 role="alert">{error}</h3>}

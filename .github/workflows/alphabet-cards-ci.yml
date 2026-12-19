@@ -1,0 +1,45 @@
+name: alphabet-cards CI
+
+# The repository holds many projects; only run when this one changes.
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'alphabet-cards/**'
+      - '.github/workflows/alphabet-cards-ci.yml'
+  pull_request:
+    paths:
+      - 'alphabet-cards/**'
+      - '.github/workflows/alphabet-cards-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alphabet-cards-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: alphabet-cards
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: alphabet-cards/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

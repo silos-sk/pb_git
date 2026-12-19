@@ -1,13 +1,12 @@
 import React from 'react';
 import Card from '@mui/material/Card';
-import { faker } from '@faker-js/faker';
 
 const About = () => {
   return (
     <div>
       <Card className="about">
         <h1>About the App</h1>
-        <img src={faker.image.animals()} alt="avatar" />
+        <img src="/about-animals.svg" alt="Animal paw print" />
         <div className="about-content">
         <p>The Animal Alphabet & Words App is created using React with the following skills and dependencies:</p>
         <ul>
@@ -17,10 +16,11 @@ const About = () => {
           <li>Error Handling</li>
          <li>Fetch API call:</li>
           <ul>
-          <li>Local Alphabet API</li>
-          <li>External Unsplash API</li>
+          <li>A Netlify Function that keeps the API key private</li>
+          <li>External Unsplash API (photos are credited to their photographers)</li>
             </ul>
-          <li>Generating Fake Data: Faker</li>
+          <li>Reading aloud with the browser's speech synthesis</li>
+          <li>Vite for building, Vitest for testing</li>
           <li>Usage of CSS Framework: Material UI</li>
           <li>Usage of GitHub repository</li>
         </ul>

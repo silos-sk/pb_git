@@ -42,7 +42,7 @@ describe('Home', () => {
     render(<Home />);
     await userEvent.click(screen.getByRole('button', { name: 'bear' }));
     expect(await screen.findByRole('img', { name: 'a bear' })).toBeInTheDocument();
-    expect(fetch.mock.calls[0][0]).toMatch(/^\/api\/unsplash\?query=bear&page=[123]$/);
+    expect(fetch.mock.calls[0][0]).toMatch(/^\/api\/unsplash\?query=bear&page=[123]&v=2$/);
   });
 
   it('shows the server message when the photo limit is reached', async () => {
@@ -126,5 +126,38 @@ describe('Home', () => {
     await userEvent.click(screen.getByRole('button', { name: 'bear' }));
     await screen.findByText('No photo found for "bear".');
     expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('credits the photographer and Unsplash with links', async () => {
+    fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        results: [
+          {
+            alt_description: 'a bear',
+            urls: { small: 'http://img/bear.jpg' },
+            credit: { name: 'Jane Doe', url: 'https://unsplash.com/@janedoe?utm_source=alphabet_words&utm_medium=referral' },
+          },
+        ],
+      }),
+    });
+    render(<Home />);
+    await userEvent.click(screen.getByRole('button', { name: 'bear' }));
+    const photographer = await screen.findByRole('link', { name: 'Jane Doe' });
+    expect(photographer).toHaveAttribute('href', expect.stringContaining('https://unsplash.com/@janedoe'));
+    expect(photographer).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    expect(screen.getByRole('link', { name: 'Unsplash' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('utm_source=alphabet_words')
+    );
+  });
+
+  it('still shows the photo when no credit is available', async () => {
+    fetch.mockResolvedValue(photo('a bear'));
+    render(<Home />);
+    await userEvent.click(screen.getByRole('button', { name: 'bear' }));
+    expect(await screen.findByRole('img', { name: 'a bear' })).toBeInTheDocument();
+    expect(screen.queryByText(/Photo by/)).not.toBeInTheDocument();
   });
 });

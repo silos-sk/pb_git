@@ -198,3 +198,18 @@ img {
   outline: 3px solid #1a73e8;
   outline-offset: 2px;
 }
+
+.photo {
+  margin: 0;
+}
+
+.photo-credit {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.photo-credit a {
+  color: inherit;
+  text-decoration: underline;
+}
