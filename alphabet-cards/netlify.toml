@@ -1,0 +1,4 @@
+# Read from the base directory (alphabet-cards). Build and publish settings
+# stay in the Netlify dashboard.
+[functions]
+  directory = "netlify/functions"

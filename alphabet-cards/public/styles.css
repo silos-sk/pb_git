@@ -177,3 +177,24 @@ img {
     width: 60%;
   }
 }
+
+.sound-toggle,
+.speak-btn {
+  cursor: pointer;
+  border: 1px solid #888;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 1rem;
+  padding: 0.35rem 0.9rem;
+}
+
+.sound-toggle:hover,
+.speak-btn:hover {
+  background: #f0f0f0;
+}
+
+.sound-toggle:focus-visible,
+.speak-btn:focus-visible {
+  outline: 3px solid #1a73e8;
+  outline-offset: 2px;
+}
